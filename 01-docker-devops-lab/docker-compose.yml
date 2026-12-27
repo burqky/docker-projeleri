@@ -1,0 +1,49 @@
+services:
+  web:
+    build: ./nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/html:/usr/share/nginx/html
+    depends_on:
+      - api
+    networks:
+      - app_network
+
+  api:
+    build: ./api
+    ports:
+      - "5000:5000"
+    environment:
+      KULLANICI_ADI: Burak
+      DB_HOST: db
+      DB_PASSWORD: sifre123
+      DB_NAME: mydb
+    depends_on:
+      - db
+    networks:
+      - app_network
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: sifre123
+      MYSQL_DATABASE: mydb
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app_network
+
+  healthcheck:
+    build: ./healthcheck-go
+    ports:
+      - "8081:8081"
+    networks:
+      - app_network
+
+volumes:
+  db_data:
+
+networks:
+  app_network:
+    driver: bridge
